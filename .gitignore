@@ -28,6 +28,9 @@ web.log
 !PDMS2_web/images/icons/
 !PDMS2_web/images/icons/*.png
 !PDMS2_web/images/icons/*.jpg
+# 掛圖風格插圖（關卡封面與任務圖）
+!PDMS2_web/images/chart/
+!PDMS2_web/images/chart/*.png
 
 #追蹤 PDMS2_web/kid 內的素材（含子資料夾）
 !PDMS2_web/kid/
@@ -84,3 +87,7 @@ PDMS2_web/scripts/rag_test_report*.md
 /imgs/
 /設計文件書_FMD_AI_Screener.pdf
 
+
+# 大模型不進 git（sam2 為 ultralytics 標準權重可自動下載；shape_det 未使用）
+PDMS2_web/models/sam2_b.pt
+PDMS2_web/models/shape_det.pt
