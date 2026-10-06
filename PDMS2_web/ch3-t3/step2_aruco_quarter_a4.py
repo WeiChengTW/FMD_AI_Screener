@@ -2,6 +2,8 @@ import cv2
 import numpy as np
 import os
 
+ALLOWED_ARUCO_IDS = (0, 1)  # 紙上印的 ArUco id
+
 
 def detect_aruco_and_draw_quarter_a4(image_path, output_path=None, aruco_size_cm=2.8):
     """
@@ -35,8 +37,24 @@ def detect_aruco_and_draw_quarter_a4(image_path, output_path=None, aruco_size_cm
             aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
             corners, ids, _ = cv2.aruco.detectMarkers(image, aruco_dict)
 
-    if len(corners) > 0:
-        # 使用第一個檢測到的ArUco標記
+    # 只用紙上的 ArUco（ALLOWED_ARUCO_IDS），忽略桌面等其他標記；多個符合時取面積最大者
+    picked = []
+    if ids is not None:
+        picked = [
+            (c, i)
+            for c, i in zip(corners, ids.ravel())
+            if int(i) in ALLOWED_ARUCO_IDS
+        ]
+        if len(picked) < len(corners):
+            ignored = sorted(int(i) for i in ids.ravel() if int(i) not in ALLOWED_ARUCO_IDS)
+            print(f"忽略非指定 ArUco id: {ignored}")
+    if picked:
+        picked.sort(key=lambda t: cv2.contourArea(t[0][0]), reverse=True)
+        corners = (picked[0][0],)
+        ids = np.array([[picked[0][1]]])
+        print(f"使用 ArUco id {int(picked[0][1])}")
+
+    if len(picked) > 0:
         aruco_corners = corners[0][0]
 
         # 計算ArUco的中心點和邊長（像素）
@@ -135,7 +153,7 @@ def detect_aruco_and_draw_quarter_a4(image_path, output_path=None, aruco_size_cm
 
         return quarter_a4_corners, pixels_per_cm, result_image
     else:
-        print("未檢測到ArUco標記")
+        print(f"未檢測到指定的ArUco標記 (id {list(ALLOWED_ARUCO_IDS)})")
         return None, None, result_image
 
 
