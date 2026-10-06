@@ -55,57 +55,76 @@ def detect_aruco_and_draw_quarter_a4(image_path, output_path=None, aruco_size_cm
         print(f"使用 ArUco id {int(picked[0][1])}")
 
     if len(picked) > 0:
-        aruco_corners = corners[0][0]
+        aruco_corners = corners[0][0].astype(np.float32)
 
-        # 計算ArUco的中心點和邊長（像素）
-        center_x = np.mean(aruco_corners[:, 0])
-        center_y = np.mean(aruco_corners[:, 1])
+        # 角點修到次像素：ArUco 只有幾十 px 時，整數角點 1px 誤差就會讓方向偏 1~2 度
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        side_px = float(np.mean([
+            np.linalg.norm(aruco_corners[(k + 1) % 4] - aruco_corners[k]) for k in range(4)
+        ]))
+        win = int(np.clip(side_px / 10, 2, 5))
+        refined = aruco_corners.reshape(-1, 1, 2).copy()
+        cv2.cornerSubPix(
+            gray, refined, (win, win), (-1, -1),
+            (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.01),
+        )
+        c0, c1, c2, c3 = refined.reshape(4, 2).astype(np.float64)
 
-        # 計算ArUco標記的邊長（使用前兩個頂點的距離）
-        aruco_pixel_size = np.linalg.norm(aruco_corners[1] - aruco_corners[0])
+        # 計算ArUco的中心點（像素）
+        center_x, center_y = np.mean([c0, c1, c2, c3], axis=0)
 
-        # 計算像素到厘米的比例尺
-        pixels_per_cm = aruco_pixel_size / aruco_size_cm
+        # 寬方向 = c0->c1，高方向 = c0->c3。各取兩條平行邊平均，分別算比例尺（吸收透視壓縮）
+        width_len = (np.linalg.norm(c1 - c0) + np.linalg.norm(c2 - c3)) / 2.0
+        height_len = (np.linalg.norm(c3 - c0) + np.linalg.norm(c2 - c1)) / 2.0
+        if width_len < 1e-6 or height_len < 1e-6:
+            print("ArUco 邊長異常，無法建立標準方框")
+            return None, None, result_image
+        px_per_cm_w = width_len / aruco_size_cm
+        px_per_cm_h = height_len / aruco_size_cm
+
+        # 計算像素到厘米的比例尺（距離換算用兩方向平均）
+        pixels_per_cm = (px_per_cm_w + px_per_cm_h) / 2.0
 
         print(f"ArUco中心點: ({center_x:.1f}, {center_y:.1f})")
-        print(f"ArUco像素邊長: {aruco_pixel_size:.1f} pixels")
-        print(f"比例尺: {pixels_per_cm:.2f} pixels/cm")
+        print(f"ArUco像素邊長: 寬 {width_len:.1f} / 高 {height_len:.1f} pixels")
+        print(f"比例尺: {pixels_per_cm:.2f} pixels/cm (寬 {px_per_cm_w:.2f} / 高 {px_per_cm_h:.2f})")
 
         # A4紙尺寸：21cm x 29.7cm，1/4 A4約為 10.5cm x 14.85cm
         quarter_a4_width_cm = 10.5
         quarter_a4_height_cm = 14.85
 
         # 轉換為像素尺寸
-        quarter_a4_width_px = int(quarter_a4_width_cm * pixels_per_cm)
-        quarter_a4_height_px = int(quarter_a4_height_cm * pixels_per_cm)
+        quarter_a4_width_px = quarter_a4_width_cm * px_per_cm_w
+        quarter_a4_height_px = quarter_a4_height_cm * px_per_cm_h
 
-        print(f"1/4 A4尺寸: {quarter_a4_width_px} x {quarter_a4_height_px} pixels")
+        print(f"1/4 A4尺寸: {quarter_a4_width_px:.0f} x {quarter_a4_height_px:.0f} pixels")
 
-        # 以 ArUco 的兩條邊作為基底向量，確保方框四邊與 ArUco 邊平行
-        width_vec = aruco_corners[1] - aruco_corners[0]
-        height_vec = aruco_corners[3] - aruco_corners[0]
+        # 方向：四條邊一起估一個旋轉角，強制寬高互相垂直，確保畫出來是長方形（不是平行四邊形）
+        # 影像座標(y 向下)中 高方向 = 寬方向轉 +90 度，所以高方向的邊轉 -90 度後可與寬方向平均
+        def _unit(v):
+            return v / np.linalg.norm(v)
 
-        width_len = np.linalg.norm(width_vec)
-        height_len = np.linalg.norm(height_vec)
-        if width_len < 1e-6 or height_len < 1e-6:
-            print("ArUco 邊長異常，無法建立標準方框")
-            return None, None, result_image
+        def _rot_m90(v):
+            return np.array([v[1], -v[0]])
 
-        width_dir = width_vec / width_len
-        height_dir = height_vec / height_len
+        width_dir = _unit(
+            _unit(c1 - c0) + _unit(c2 - c3)
+            + _rot_m90(_unit(c3 - c0)) + _rot_m90(_unit(c2 - c1))
+        )
+        height_dir = np.array([-width_dir[1], width_dir[0]])
 
         half_width_vec = width_dir * (quarter_a4_width_px / 2.0)
         half_height_vec = height_dir * (quarter_a4_height_px / 2.0)
-        center = np.array([center_x, center_y], dtype=np.float32)
+        center = np.array([center_x, center_y], dtype=np.float64)
 
         top_left = center - half_width_vec - half_height_vec
         top_right = center + half_width_vec - half_height_vec
         bottom_right = center + half_width_vec + half_height_vec
         bottom_left = center - half_width_vec + half_height_vec
 
-        quarter_a4_corners = np.array(
-            [top_left, top_right, bottom_right, bottom_left], dtype=np.int32
-        )
+        quarter_a4_corners = np.round(
+            np.array([top_left, top_right, bottom_right, bottom_left])
+        ).astype(np.int32)
 
         # 繪製ArUco標記（紅色框線）
         cv2.aruco.drawDetectedMarkers(result_image, corners, ids)
