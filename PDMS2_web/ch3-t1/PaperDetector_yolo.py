@@ -18,10 +18,10 @@ class PaperDetector_yolo:
         self.object_mask_points_warped = None
         self.object_mask_largest_contour_warped = None
 
-        # 預設權重路徑（本地 models 目錄）
+        # 預設權重路徑（PDMS2_web/models）
         if weights_path is None:
             ch3_t1_dir = Path(__file__).resolve().parent
-            weights_path = ch3_t1_dir / "models" / "best.pt"
+            weights_path = ch3_t1_dir.parent / "models" / "ch3_paper_box.pt"
 
         self.weights_path = str(weights_path)
         self.model = None

@@ -19,7 +19,7 @@ class BoxDistanceAnalyzer:
         self.image_path = image_path
         self.box2 = None
         self.model_path = (
-            Path(__file__).resolve().parents[1] / "ch3-t1" / "models" / "best.pt"
+            Path(__file__).resolve().parents[1] / "models" / "ch3_paper_box.pt"
         )
         self._mask_points_cache = mask_points
         self._largest_mask_contour_cache = largest_mask_contour

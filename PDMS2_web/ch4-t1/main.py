@@ -116,7 +116,7 @@ def _read_db_config(key: str, default):
     return _read_env_value(key, default)
 # --- 設定區 ---
 BASE_DIR = Path(__file__).resolve().parent
-YOLO_PATH = BASE_DIR / "best.pt"  # 確保這是 Segmentation 模型
+YOLO_PATH = BASE_DIR.parent / "models" / "ch4_seg.pt"  # 確保這是 Segmentation 模型
 ENV_PATH = BASE_DIR.parent / ".env"
 
 

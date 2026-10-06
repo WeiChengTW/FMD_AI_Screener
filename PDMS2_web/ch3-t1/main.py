@@ -21,8 +21,7 @@ import numpy as np
 
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"  # PDMS2_web/models，兩關共用
 ARUCO_MODEL_PATH = MODELS_DIR / "aruco.pt"  # 只有一類，抓 ArUco 周圍的剪紙區域
-SAM_CANDIDATES = [MODELS_DIR / "sam2_b.pt",
-                  MODELS_DIR.parent / "ch1-t1" / "sam2_b.pt"]  # main 分支的 SAM2 放在 ch1-t1
+SAM_CANDIDATES = [MODELS_DIR / "sam2_b.pt"]
 ARUCO_CONF = 0.5
 
 

@@ -27,7 +27,7 @@ def _detect_aruco_center_and_scale(img):
 
 
 def _get_object_mask_contour_points(img, conf=0.85, device=None):
-    model_path = Path(__file__).resolve().parent / "models" / "best.pt"
+    model_path = Path(__file__).resolve().parents[1] / "models" / "ch3_paper_box.pt"
     if not model_path.exists():
         raise FileNotFoundError(f"找不到模型權重: {model_path}")
 

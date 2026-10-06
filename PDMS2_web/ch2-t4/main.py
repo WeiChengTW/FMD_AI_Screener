@@ -11,7 +11,7 @@ from pathlib import Path
 from get_cm1 import perform_crop
 
 BASE_DIR = Path(__file__).resolve().parent
-LINE_MODEL_PATH = os.path.join(BASE_DIR, "best_model.pth")
+LINE_MODEL_PATH = os.path.join(BASE_DIR.parent, "models", "line_model.pth")  # PDMS2_web/models，ch2-t4/6 共用
 PIXEL_PER_CM = 100        # AI 裁切後固定 100px = 1cm
 DEVIATION_THRESHOLD = 0.1  # 偏離超過 0.1cm 算一次事件
 

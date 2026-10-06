@@ -23,7 +23,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"[DEBUG] 目前使用設備: {device}", flush=True)
 
 # 1. YOLO 模型 (俯視圖，僅用於提供 Box)
-MODEL_PATH = BASE_DIR / "cube_top.pt"
+MODEL_PATH = BASE_DIR.parent / "models" / "cube_top.pt"
 try:
     print(f"[DEBUG] 開始加載 YOLO 模型: {MODEL_PATH}", flush=True)
     yolo_model = YOLO(str(MODEL_PATH))
@@ -33,7 +33,7 @@ except Exception as e:
     sys.exit(-1)
 
 # 2. SAM2 模型 (ultralytics，用於精細分割)
-SAM_CHECKPOINT = BASE_DIR / "sam2_b.pt"
+SAM_CHECKPOINT = BASE_DIR.parent / "models" / "sam2_b.pt"
 try:
     print(f"[DEBUG] 開始加載 SAM2 模型: {SAM_CHECKPOINT}", flush=True)
     sam_model = SAM(str(SAM_CHECKPOINT))

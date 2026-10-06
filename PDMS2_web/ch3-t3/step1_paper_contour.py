@@ -15,7 +15,7 @@ def _resolve_weights_path(weights_path=None):
             return candidate
 
     current_dir = Path(__file__).resolve().parent
-    local_model = current_dir / "models" / "best.pt"
+    local_model = current_dir.parent / "models" / "ch3_paper_contour.pt"
     if local_model.exists():
         return local_model
 
@@ -25,7 +25,7 @@ def _resolve_weights_path(weights_path=None):
 def _load_model(weights_path=None):
     resolved = _resolve_weights_path(weights_path)
     if resolved is None:
-        raise FileNotFoundError("找不到 ch3-t3 的模型權重 best.pt")
+        raise FileNotFoundError("找不到紙張輪廓模型權重 models/ch3_paper_contour.pt")
 
     key = str(resolved)
     if key not in _MODEL_CACHE:

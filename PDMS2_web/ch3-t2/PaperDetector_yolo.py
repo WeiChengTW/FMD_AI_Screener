@@ -20,7 +20,7 @@ class PaperDetector_yolo:
 
         if weights_path is None:
             base_dir = Path(__file__).resolve().parents[1]
-            weights_path = base_dir / "ch3-t1" / "models" / "best.pt"
+            weights_path = base_dir / "models" / "ch3_paper_box.pt"
 
         self.weights_path = str(weights_path)
         self.model = None

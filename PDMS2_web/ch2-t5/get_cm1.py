@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-PAPER_MODEL_PATH = os.path.join(BASE_DIR, "paper_model.pth")
+PAPER_MODEL_PATH = os.path.join(BASE_DIR.parent, "models", "paper_model.pth")  # PDMS2_web/models，ch2-t4/5/6 共用
 
 def order_points(pts):
     rect = np.zeros((4, 2), dtype="float32")

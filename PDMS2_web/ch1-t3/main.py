@@ -29,9 +29,9 @@ except ImportError as e:
 device = "cuda" if torch.cuda.is_available() else "cpu"
 BASE_DIR = Path(__file__).resolve().parent
 ENV_PATH = BASE_DIR.parent / ".env"
-TOP_MODEL_PATH = BASE_DIR / "cube_top.pt"    # 俯視圖模型
-SIDE_MODEL_PATH = BASE_DIR / "cube_side.pt"  # 側視圖模型
-SAM_CHECKPOINT = BASE_DIR / "sam2_b.pt"
+TOP_MODEL_PATH = BASE_DIR.parent / "models" / "cube_top.pt"    # 俯視圖模型
+SIDE_MODEL_PATH = BASE_DIR.parent / "models" / "cube_side.pt"  # 側視圖模型
+SAM_CHECKPOINT = BASE_DIR.parent / "models" / "sam2_b.pt"
 
 print(f"[DEBUG] 目前使用設備: {device}", flush=True)
 
