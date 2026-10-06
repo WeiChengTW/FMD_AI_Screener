@@ -143,7 +143,10 @@ void loop() {
         // 2. 最後一個尖峰後過了 POST_WAIT 筆（約 0.7 秒）→ 結算這次增加了幾顆
         if (i - lastSpike == POST_WAIT) {
           float delta = histMedian(i - (POST_WAIT - POST_SKIP), i) - eventBase;
-          int n = (delta >= BEAN_WEIGHT * 0.5) ? (int)(delta / BEAN_WEIGHT + 0.5) : 0;
+          // 換算顆數：半顆重以上算 1 顆；第 2 顆起要多到 0.85 顆重才進位（一般四捨五入是 0.5）
+          // 因為重的單顆（0.37g）加上漂移會超過 1.5 顆重，四捨五入會被當成 2 顆而誤判違規
+          int n = (delta >= BEAN_WEIGHT * 0.5) ? (int)(delta / BEAN_WEIGHT + 0.15) : 0;
+          if (delta >= BEAN_WEIGHT * 0.5 && n < 1) n = 1;
           inEvent = false;
           if (n >= 2 && spikeCount < n) {
             // 增加了 n 顆的重量，尖峰卻比 n 少 → 同時丟進多顆，違規
