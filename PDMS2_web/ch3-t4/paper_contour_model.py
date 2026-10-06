@@ -15,7 +15,7 @@ def resolve_weights_path(weights_path=None):
 
     current_dir = Path(__file__).resolve().parent
     candidates = [
-        current_dir.parent / "models" / "ch3_paper_contour.pt",
+        current_dir.parent / "models" / "crop_paper.pt",
     ]
 
     for candidate in candidates:
@@ -28,7 +28,7 @@ def resolve_weights_path(weights_path=None):
 def _load_model(weights_path=None):
     resolved = resolve_weights_path(weights_path)
     if resolved is None:
-        raise FileNotFoundError("找不到紙張輪廓模型權重 models/ch3_paper_contour.pt")
+        raise FileNotFoundError("找不到紙張輪廓模型權重 models/crop_paper.pt")
 
     key = str(resolved)
     if key not in _MODEL_CACHE:
